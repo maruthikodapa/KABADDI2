@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Kabaddi Live Score</title>
+
+<style>
+body {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  margin: 0;
+  text-align: center;
+  background: linear-gradient(to right, #e0f7fa, #e8f5e9);
+}
+
+h1 {
+  background: #2e7d32;
+  color: white;
+  padding: 20px;
+  margin: 0;
+}
+
+.container {
+  padding: 20px;
+}
+
+button {
+  padding: 10px 20px;
+  margin: 10px;
+  background: #0288d1;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.card {
+  background: white;
+  margin: 15px auto;
+  padding: 20px;
+  width: 350px;
+  border-radius: 12px;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+}
+
+.highlight {
+  border: 3px solid #ff9800;
+  background: #fff3e0;
+}
+
+.score {
+  font-size: 30px;
+  color: red;
+}
+
+.hidden {
+  display: none;
+}
+</style>
+</head>
+
+<body>
+
+<h1>REET HANUMAN ASSOCIATION KOSAI 2026</h1>
+
+<div class="container">
+
+<button onclick="showViewer()">📺 Live</button>
+<button onclick="showAdmin()">🔐 Admin</button>
+
+<!-- VIEW -->
+<div id="viewer">
+
+<h2>🔥 Live Match</h2>
+<div id="liveMatch"></div>
+
+<hr>
+
+<h2>⭐ Next Match</h2>
+<div id="nextMatch"></div>
+
+<h2>📅 Upcoming Matches</h2>
+<div id="upcomingMatches"></div>
+
+</div>
+
+<!-- ADMIN -->
+<div id="admin" class="hidden">
+
+<h2>Admin Panel</h2>
+
+<input id="teamA" placeholder="Team A"><br>
+<input id="scoreA" type="number" placeholder="Score A"><br>
+<input id="teamB" placeholder="Team B"><br>
+<input id="scoreB" type="number" placeholder="Score B"><br>
+<input id="player" placeholder="Top Player"><br>
+<input id="points" type="number" placeholder="Points"><br>
+
+<button onclick="updateLive()">Update Live</button>
+
+<hr>
+
+<input id="upA" placeholder="Team A"><br>
+<input id="upB" placeholder="Team B"><br>
+<input id="time" placeholder="Time"><br>
+
+<button onclick="addUpcoming()">Add Match</button>
+
+<br><br>
+<button onclick="clearAll()" style="background:red;">Clear All</button>
+
+</div>
+
+</div>
+
+<script>
+
+// NAVIGATION
+function showAdmin(){
+  let pass = prompt("Enter Password:");
+  if(pass==="1234"){
+    admin.classList.remove("hidden");
+    viewer.classList.add("hidden");
+  } else {
+    alert("Wrong Password!");
+  }
+}
+
+function showViewer(){
+  admin.classList.add("hidden");
+  viewer.classList.remove("hidden");
+}
+
+// LOAD DATA
+function loadData(){
+  let live = JSON.parse(localStorage.getItem("liveMatch"));
+  let upcoming = JSON.parse(localStorage.getItem("upcomingMatches")) || [];
+
+  // LIVE
+  if(live){
+    liveMatch.innerHTML = `
+      <div class="card">
+        <h3>${live.teamA} vs ${live.teamB}</h3>
+        <div class="score">${live.scoreA} - ${live.scoreB}</div>
+        <p>⭐ ${live.player} (${live.points})</p>
+      </div>`;
+  }
+
+  // NEXT MATCH
+  if(upcoming.length > 0){
+    let next = upcoming[0];
+    nextMatch.innerHTML = `
+      <div class="card highlight">
+        <h3>${next.teamA} vs ${next.teamB}</h3>
+        <p>🕒 ${next.time}</p>
+      </div>`;
+  } else {
+    nextMatch.innerHTML = "<p>No next match</p>";
+  }
+
+  // UPCOMING LIST
+  upcomingMatches.innerHTML = "";
+
+  if(upcoming.length <= 1){
+    upcomingMatches.innerHTML = "<p>No more matches</p>";
+    return;
+  }
+
+  upcoming.slice(1).forEach(m=>{
+    upcomingMatches.innerHTML += `
+      <div class="card">
+        <h3>${m.teamA} vs ${m.teamB}</h3>
+        <p>${m.time}</p>
+      </div>`;
+  });
+}
+
+// UPDATE LIVE
+function updateLive(){
+  let data = {
+    teamA: teamA.value,
+    scoreA: scoreA.value,
+    teamB: teamB.value,
+    scoreB: scoreB.value,
+    player: player.value,
+    points: points.value
+  };
+
+  localStorage.setItem("liveMatch", JSON.stringify(data));
+  alert("Live Updated!");
+  loadData();
+}
+
+// ADD UPCOMING
+function addUpcoming(){
+  let upcoming = JSON.parse(localStorage.getItem("upcomingMatches")) || [];
+
+  upcoming.push({
+    teamA: upA.value,
+    teamB: upB.value,
+    time: time.value
+  });
+
+  localStorage.setItem("upcomingMatches", JSON.stringify(upcoming));
+  alert("Match Added!");
+  loadData();
+}
+
+// CLEAR
+function clearAll(){
+  if(confirm("Clear all data?")){
+    localStorage.clear();
+    location.reload();
+  }
+}
+
+// AUTO REFRESH
+setInterval(loadData, 2000);
+loadData();
+
+</script>
+
+</body>
+</html>
